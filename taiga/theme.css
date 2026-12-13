@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+  --paper: #051f1a;
+  --ink: #faf8eb;
+  --body: #dceae0;
+  --muted: #abc7b9;
+  --accent: #e8cb93;
+  --hover: #fce9be;
+  --line: #315346;
+  --tint: #0e352b;
+}
+body {
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 57% 450px at 73% 440px, #205743, transparent),
+    linear-gradient(#082d25, #103d30 680px, var(--paper) 900px) no-repeat,
+    var(--paper);
+}
+header { border-color: #ffffff2b }
+.hero { position: relative; isolation: isolate; padding-bottom: 112px }
+.hero::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  bottom: -1px;
+  left: 50%;
+  width: 100vw;
+  height: 230px;
+  transform: translateX(-50%);
+  background: url(forest.png) bottom center / max(100%, 1440px) 100% no-repeat;
+}
+#report, footer { background: var(--paper) }
+body:has(#report[hidden]) .hero { min-height: calc(100svh - 84px) }
+body:has(#report[hidden]) { background-color: #082d25 }
+.art { background: radial-gradient(closest-side, #66957470, #4c896540 56%, transparent) }
+.art > img:first-child { filter: brightness(0) saturate(100%) invert(92%) sepia(12%) saturate(432%) hue-rotate(75deg) }
+.art .moon { filter: grayscale(1) sepia(.26) brightness(1.1) drop-shadow(0 0 24px #f2e3a82b) }
+.orbit { stroke: #ffe2aa }
+.orbit .stars, .orbit .tiny circle { fill: #f7d99e }
+.orbit .small circle { fill: #0e3c30 }
+.orbit .minutes { stroke: #e0f5d8 }
+#light stop:first-child { stop-color: #fff7d6 }
+#light stop:nth-child(2) { stop-color: #e8cb93 }
+#light stop:last-child { stop-color: #a97b3d }
+.button, .button:hover, .years button[aria-pressed=true] { color: #092b23 }
+.button { background: var(--accent) }
+.button:hover { background: var(--hover) }
+.entry input { background: #05241db0; border-color: #86a997; caret-color: var(--accent) }
+#gate #message { color: #ffd5bd }
+.lead { border-color: #80b899 }
+.years button { border-color: #80a395 }
+.years button:hover:not([aria-pressed=true]) { background: #225243 }
+article > div { border-color: #3e6153 }
+.bars span { background: #487461 }
+.bars span.high { color: var(--paper); background: var(--accent) }
+::selection { background: #d8c28b; color: #082d25 }
+@media (max-width: 760px) {
+  .hero { padding-bottom: 90px }
+  .hero::after { height: 152px; background-size: 940px 100%; background-position: right bottom }
+  body { background: radial-gradient(ellipse 105% 400px at 50% 370px, #245641, transparent), #082d25 }
+  body:has(#report[hidden]) .hero { justify-content: center }
+  .art { width: min(85%, 310px) }
+  .bars { font-size: .78rem }
+}
+@media print {
+  :root { color-scheme: light; --paper: white; --ink: #092b23; --body: #153f33; --accent: #165c48; --muted: #345549; --line: #b3c7ba }
+  body { background: white }
+  .hero::after { display: none }
+  .art > img:first-child { filter: grayscale(1) }
+}

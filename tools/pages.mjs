@@ -23,8 +23,16 @@ function art(root) {
   return read('tools/art.html').trim().replaceAll('__ROOT__', root).replace('__DIAL__', hash('dial.svg'));
 }
 
-function page(slug, box) {
-  return read('tools/page.html').replace('__METADATA__', metadata(slug))
+function page(slug, box, theme) {
+  const file = join(slug, 'index.html');
+  if (theme === undefined && existsSync(file) && read(file).includes('data-theme="taiga"')) theme = 'taiga';
+  let template = read('tools/page.html');
+  if (theme === 'taiga') {
+    template = template.replace('<html ', '<html data-theme="taiga" ')
+      .replaceAll('../star.svg?v=d40b2134e6', '../taiga/star.svg?v=' + hash('taiga/star.svg'))
+      .replace('</head>', `<link rel="stylesheet" href="../taiga/theme.css?v=${hash('taiga/theme.css')}">\n</head>`);
+  }
+  return template.replace('__METADATA__', metadata(slug, theme))
     .replace('__ART__', art('../')).replace('__CSS__',hash('style.css'))
     .replace('__JS__',hash('app.js')).replace('__REPORT__',JSON.stringify(box));
 }
@@ -47,9 +55,10 @@ switch (command) {
   case 'add': {
     if (!arg || !/^[a-z]+(?:-[a-z]+)*$/.test(arg)) throw Error('Укажите имя маленькими латинскими буквами');
     const slug = arg + '-' + randomBytes(6).toString('hex');
-    const box = await encryptReport(readJSON('access.json'), draft(source), slug);
+    const report = draft(source);
+    const box = await encryptReport(readJSON('access.json'), report, slug);
     mkdirSync(slug);
-    writeNew(join(slug, 'index.html'), page(slug, box));
+    writeNew(join(slug, 'index.html'), page(slug, box, report.profile.theme));
     console.log(slug);
     break;
   }
@@ -62,8 +71,9 @@ switch (command) {
   }
   case 'update': {
     readBox(arg);
-    const box = await encryptReport(readJSON('access.json'), draft(source), arg);
-    writeFileSync(join(arg,'index.html'), page(arg, box));
+    const report = draft(source);
+    const box = await encryptReport(readJSON('access.json'), report, arg);
+    writeFileSync(join(arg,'index.html'), page(arg, box, report.profile.theme));
     break;
   }
   case 'refresh':

@@ -1,5 +1,4 @@
 const root = 'https://roman-purtow.ru/astro-romik/';
-const image = root + 'og-card.png';
 const alt = 'Натальная карта. Персональный разбор джйотиш. Луна в центре зодиакального круга.';
 
 export function checkSlug(slug) {
@@ -7,7 +6,9 @@ export function checkSlug(slug) {
 }
 
 // Social crawlers read the initial HTML. Keep all report data out of this function.
-export function metadata(slug = '') {
+export function metadata(slug = '', theme = '') {
+  const taiga = theme === 'taiga';
+  const image = root + (taiga ? 'taiga/' : '') + 'og-card.png';
   if (slug) checkSlug(slug);
   const url = slug ? root + slug + '/' : root;
   const title = slug ? 'Натальная карта · Джйотиш' : 'Джйотиш · Личные разборы';
@@ -22,8 +23,8 @@ export function metadata(slug = '') {
 
   return `<title>${title}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="#fcfcfe">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="${taiga ? '#082d25' : '#fcfcfe'}">
+<meta name="color-scheme" content="${taiga ? 'dark light' : 'light'}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">

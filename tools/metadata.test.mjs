@@ -11,7 +11,9 @@ test('published HTML contains static social cards with self-canonical URLs', () 
   for (const slug of ['', ...folders]) {
     const head = readFileSync(join(slug, 'index.html'), 'utf8').split('</head>')[0];
     const url = slug ? root + slug + '/' : root;
-    assert.ok(head.includes(metadata(slug)));
+    const theme = head.includes('data-theme="taiga"') ? 'taiga' : '';
+    assert.ok(head.includes(metadata(slug, theme)));
+    if (theme) assert.match(head, /href="\.\.\/taiga\/theme\.css\?v=[a-f0-9]{10}"/);
     assert.match(head, /name="robots" content="noindex,nofollow/);
     assert.ok(head.includes(`rel="canonical" href="${url}"`));
     const tags = new Map();
@@ -27,7 +29,7 @@ test('published HTML contains static social cards with self-canonical URLs', () 
     for (const key of ['og', 'twitter']) {
       assert.equal(tags.get(key + ':title'), schema.name);
       assert.equal(tags.get(key + ':description'), schema.description);
-      assert.equal(tags.get(key + ':image'), root + 'og-card.png');
+      assert.equal(tags.get(key + ':image'), root + (theme ? 'taiga/' : '') + 'og-card.png');
       assert.ok(tags.get(key + ':image:alt'));
     }
   }
@@ -39,8 +41,8 @@ test('personal cards differ only by address', () => {
   assert.throws(() => metadata('"><script>'));
 });
 
-test('social image is a 1200 by 630 PNG matching the declared dimensions', () => {
-  const png = readFileSync('og-card.png');
+for (const file of ['og-card.png', 'taiga/og-card.png']) test(file + ' is a 1200 by 630 PNG matching the declared dimensions', () => {
+  const png = readFileSync(file);
   assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
   assert.deepEqual([width, height], [1200, 630]);
