@@ -55,3 +55,14 @@ test('all published pages use the public reader and contain valid readings', asy
     assert.ok(markdown(report).includes(report.body.trim()));
   }
 });
+
+test('optional western Sun survives export without replacing the Jyotish Sun', async () => {
+  const { pack, unpack } = await import('./public-report.mjs');
+  const report = unpack(pack({ ...fixture, profile: { ...fixture.profile, westernSun: 'Близнецы' } }));
+  assert.equal(report.profile.sun, 'Телец');
+  assert.equal(report.profile.westernSun, 'Близнецы');
+  assert.match(markdown(report), /западному зодиаку знак Солнца — Близнецы, по джйотиш — Телец/);
+  assert.doesNotMatch(markdown(fixture), /западному зодиаку|undefined/);
+  report.profile.westernSun = 'Телец';
+  assert.match(markdown(report), /один и тот же — Телец/);
+});

@@ -14,13 +14,21 @@ export function dateRu(iso) {
   }).replace(/\s*г\.$/, '');
 }
 
+export function zodiacNote(p) {
+  const signs = p.westernSun === p.sun
+    ? `В обеих системах знак Солнца один и тот же — ${p.sun}.`
+    : `По западному зодиаку знак Солнца — ${p.westernSun}, по джйотиш — ${p.sun}.`;
+  return signs + ' Солнце в момент рождения было в одной и той же точке. В этих двух системах по-разному проводят границы знаков.';
+}
+
 export function markdown({ profile: p, body }) {
   return [
     '# Натальная карта · ' + p.name,
     dateRu(p.birthDate) + ', ' + p.birthTime + ' (местное время)  \n' +
       p.place + (p.coordinates ? '  \n' + p.coordinates : ''),
     'Джйотиш · ' + dateRu(p.date),
-    'Асцендент — ' + p.ascendant + ', Луна — ' + p.moon + ', Солнце — ' + p.sun + '.',
+    ...(p.westernSun ? [zodiacNote(p)] : []),
+    (p.westernSun ? 'Джйотиш · ' : '') + 'Асцендент — ' + p.ascendant + ', Луна — ' + p.moon + ', Солнце — ' + p.sun + '.',
     body.trim() + '\n'
   ].join('\n\n');
 }
@@ -87,7 +95,7 @@ function calendar(content, profile) {
     '<div class="years ready" role="group" aria-label="Выберите год">' + buttons + '</div>' +
     '<div id="schedule" aria-live="polite">' + articles.join('') + '</div>' +
     (profile.comparison ? '<p><a href="#jupiter">Сравнить прохождения Юпитера</a></p>' : '') +
-    '<p class="fine">Даты указывают на положение планет и границы периодов. Жизненные примеры показывают, как я их трактую. По карте нельзя установить, что вы переедете, смените работу или встретите партнёра.</p>';
+    '<p class="fine">Даты в календаре рассчитаны по положению планет. Они не предсказывают события в жизни.</p>';
 }
 
 const chapters = [

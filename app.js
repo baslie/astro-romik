@@ -1,4 +1,4 @@
-import { dateRu, render, markdown } from './reading.js';
+import { dateRu, render, markdown, zodiacNote } from './reading.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const slug = location.pathname.split('/').at(-2);
@@ -35,6 +35,13 @@ function show(report) {
     const coords = document.createElement('small');
     coords.textContent = p.coordinates;
     birth.append(coords);
+  }
+  if (p.westernSun) {
+    $('#read').href = '#report';
+    $('#western strong').textContent = p.westernSun;
+    $('#western').hidden = false;
+    $('.signs p').textContent = zodiacNote(p);
+    $('.signs').hidden = false;
   }
   const signs = [p.ascendant, p.moon, p.sun];
   document.querySelectorAll('.facts strong').forEach((el, i) => el.textContent = signs[i]);
