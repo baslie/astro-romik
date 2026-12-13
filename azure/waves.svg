@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 200" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="a" x2="0.2" y2="1">
+      <stop stop-color="#97e5ff" stop-opacity=".76"/><stop offset="1" stop-color="#1c76dc" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="b" x2="0" y2="1">
+      <stop stop-color="#247eca"/><stop offset="1" stop-color="#082553"/>
+    </linearGradient>
+    <linearGradient id="c" x2="0" y2="1">
+      <stop stop-color="#10498c"/><stop offset="1" stop-color="#071d42"/>
+    </linearGradient>
+    <path id="swell" d="M-10 34C313 10 403 190 790 99S1247 2 1450 64"/>
+  </defs>
+  <path d="M0 88Q160 21 486 95T1102 85Q1280 24 1440 31V200H0Z" fill="url(#a)"/>
+  <path d="M0 34C313 10 403 190 790 99S1247 2 1440 64V200H0Z" fill="url(#b)"/>
+  <g fill="none" stroke="#b5f6ff" stroke-width=".7" opacity=".65">
+    <use href="#swell"/><use href="#swell" y="6" opacity=".8"/><use href="#swell" y="13" opacity=".65"/>
+    <use href="#swell" y="21" opacity=".5"/><use href="#swell" y="30" opacity=".35"/><use href="#swell" y="40" opacity=".2"/>
+  </g>
+  <path d="M0 130C345 192 574 25 870 80S1230 170 1440 85V200H0Z" fill="url(#c)"/>
+  <path d="M0 92C214 82 367 199 679 158S1223 68 1440 139V200H0Z" fill="url(#c)"/>
+  <path d="M0 150C290 216 604 116 908 154S1273 195 1440 146V200H0Z" fill="#071d42"/>
+</svg>

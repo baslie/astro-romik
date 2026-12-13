@@ -7,8 +7,8 @@ export function checkSlug(slug) {
 
 // Social crawlers read the initial HTML. Keep all report data out of this function.
 export function metadata(slug = '', theme = '') {
-  const taiga = theme === 'taiga';
-  const image = root + (taiga ? 'taiga/' : '') + 'og-card.png';
+  const dark = theme === 'taiga' || theme === 'azure';
+  const image = root + (dark ? theme + '/' : '') + 'og-card.png';
   if (slug) checkSlug(slug);
   const url = slug ? root + slug + '/' : root;
   const title = slug ? 'Натальная карта · Джйотиш' : 'Джйотиш · Личные разборы';
@@ -23,8 +23,8 @@ export function metadata(slug = '', theme = '') {
 
   return `<title>${title}</title>
 <meta name="description" content="${description}">
-<meta name="theme-color" content="${taiga ? '#082d25' : '#fcfcfe'}">
-<meta name="color-scheme" content="${taiga ? 'dark light' : 'light'}">
+<meta name="theme-color" content="${theme === 'azure' ? '#071e4a' : dark ? '#082d25' : '#fcfcfe'}">
+<meta name="color-scheme" content="${dark ? 'dark light' : 'light'}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">

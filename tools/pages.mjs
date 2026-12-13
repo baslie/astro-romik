@@ -25,12 +25,13 @@ function art(root) {
 
 function page(slug, box, theme) {
   const file = join(slug, 'index.html');
-  if (theme === undefined && existsSync(file) && read(file).includes('data-theme="taiga"')) theme = 'taiga';
+  if (theme === undefined && existsSync(file)) theme = read(file).match(/data-theme="(taiga|azure)"/)?.[1];
   let template = read('tools/page.html');
-  if (theme === 'taiga') {
-    template = template.replace('<html ', '<html data-theme="taiga" ')
-      .replaceAll('../star.svg?v=d40b2134e6', '../taiga/star.svg?v=' + hash('taiga/star.svg'))
-      .replace('</head>', `<link rel="stylesheet" href="../taiga/theme.css?v=${hash('taiga/theme.css')}">\n</head>`);
+  if (theme === 'taiga' || theme === 'azure') {
+    const icon = theme + '/star.svg', css = theme + '/theme.css';
+    template = template.replace('<html ', `<html data-theme="${theme}" `)
+      .replaceAll('../star.svg?v=d40b2134e6', `../${icon}?v=${hash(icon)}`)
+      .replace('</head>', `<link rel="stylesheet" href="../${css}?v=${hash(css)}">\n</head>`);
   }
   return template.replace('__METADATA__', metadata(slug, theme))
     .replace('__ART__', art('../')).replace('__CSS__',hash('style.css'))
