@@ -19,9 +19,13 @@ function draft(dir) {
   return report;
 }
 
+function art(root) {
+  return read('tools/art.html').trim().replaceAll('__ROOT__', root).replace('__DIAL__', hash('dial.svg'));
+}
+
 function page(slug, box) {
   return read('tools/page.html').replace('__METADATA__', metadata(slug))
-    .replace('__CSS__',hash('style.css'))
+    .replace('__ART__', art('../')).replace('__CSS__',hash('style.css'))
     .replace('__JS__',hash('app.js')).replace('__REPORT__',JSON.stringify(box));
 }
 
@@ -66,8 +70,12 @@ switch (command) {
     if (arg === undefined) {
       const home = read('index.html');
       const block = /<!-- metadata -->[\s\S]*?<!-- \/metadata -->/;
-      if (!block.test(home)) throw Error('Не найден блок метаданных');
-      writeFileSync('index.html', home.replace(block, `<!-- metadata -->\n${metadata()}\n<!-- /metadata -->`));
+      const cover = /<!-- art -->[\s\S]*?<!-- \/art -->/;
+      if (!block.test(home) || !cover.test(home)) throw Error('Не найден блок метаданных или иллюстрации');
+      writeFileSync('index.html', home
+        .replace(block, `<!-- metadata -->\n${metadata()}\n<!-- /metadata -->`)
+        .replace(cover, `<!-- art -->\n${art('')}\n<!-- /art -->`)
+        .replace(/style\.css\?v=[a-f0-9]+/, 'style.css?v=' + hash('style.css')));
       break;
     }
     writeFileSync(join(arg,'index.html'), page(arg, readBox(arg)));

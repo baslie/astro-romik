@@ -83,8 +83,29 @@ h1 {
   background: radial-gradient(closest-side, #e1dcfb 0%, #efecfe 55%, transparent 100%);
 }
 .art img { display: block; width: 100%; height: auto }
-.art .moon, .orbit { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) }
+.art .moon, .orbit { position: absolute; inset: 0; margin: auto }
+.orbit { width: 100%; height: 100% }
 .art .moon { width: 34.5%; filter: hue-rotate(27deg) saturate(.72) }
+
+/* Project a circular orbit onto the 324 × 68 ellipse. Undo the
+   rotation and compression on the planets so they stay round. */
+@keyframes revolve {
+  from { transform: scaleY(.209877) rotate(0turn) translateX(324px) rotate(0turn) scaleY(4.764706) }
+  to   { transform: scaleY(.209877) rotate(1turn) translateX(324px) rotate(-1turn) scaleY(4.764706) }
+}
+@keyframes turn { to { transform: rotate(-1turn) } }
+@keyframes twinkle { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .orbit .minutes { animation: turn 96s linear infinite }
+  .orbit .planet { animation: revolve 42s linear infinite }
+  .orbit .large { animation-delay: -38s }
+  .orbit .small { animation-delay: -16.8s }
+  .orbit .tiny { animation-delay: -7.5s }
+  .stars use { animation: twinkle 5s ease-in-out infinite }
+  .stars use:nth-child(even) { animation-delay: -2.5s }
+  .stars use:nth-child(3n) { animation-duration: 7s }
+}
+
 .facts { border-block: 1px solid var(--line); padding-block: 30px }
 .facts > div { flex: 1; justify-content: center; gap: 20px }
 .facts > div + div { border-left: 1px solid var(--line) }
