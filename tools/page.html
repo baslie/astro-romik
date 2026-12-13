@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Личный разбор · Джйотиш</title>
+<link rel="icon" href="../star.svg?v=d40b2134e6">
+<link rel="preload" href="../fonts/onest.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../style.css?v=__CSS__">
+<script type="module" src="../app.js?v=__JS__"></script>
+</head>
+<body id="top">
+<header class="wrap">
+<a class="logo" href="#top"><img src="../star.svg?v=d40b2134e6" width="38" height="38" alt="">Джйотиш</a>
+<nav aria-label="Содержание" hidden><a href="#main">Главное</a><a href="#life">Сферы жизни</a><a href="#periods">Календарь</a><a href="#data">Расчёты</a></nav>
+</header>
+<main>
+<section class="hero wrap" aria-label="Введение">
+<div class="intro">
+<div class="label" id="name">Персональный разбор</div>
+<h1>Натальная<br>карта</h1>
+<p id="birth" hidden></p>
+<a class="button" id="read" href="#main" hidden>Читать разбор <span aria-hidden="true">↓</span></a>
+<form id="gate">
+<label for="password">Пароль для доступа</label>
+<div class="entry">
+<input type="password" id="password" required autocomplete="current-password" inputmode="numeric" enterkeyhint="go">
+<button class="button" type="submit" disabled>Открыть <span aria-hidden="true">→</span></button>
+</div>
+<p role="status" id="message" aria-live="polite"></p>
+<noscript>Включите JavaScript, чтобы открыть разбор.</noscript>
+</form>
+</div>
+<div class="art" aria-hidden="true"><img src="../dial.svg?v=bc565c29c3" alt="" width="640" height="600"><img class="moon" src="../moon.webp" alt="" width="960" height="960"><img class="orbit" src="../orbit.svg?v=250e20ea2f" alt="" width="640" height="600"></div>
+</section>
+<div id="report" hidden>
+<div class="facts wrap">
+<div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M3 42H61M10 48H54M20 54H44M15 42a17 17 0 0 1 34 0M32 6V19M15 11L21 22M4 23L13 29M49 11L43 22M60 23L51 29"/><path class="accent" d="M24 33l8-8 8 8M32 25V41"/></svg><span>Асцендент<strong></strong></span></div>
+<div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M41 8A25 25 0 1 0 56 41A22 22 0 0 1 41 8Z"/><path class="accent" d="M47 13Q47 23 56 23Q47 23 47 33Q47 23 38 23Q47 23 47 13ZM57 7V14M54 10H60"/></svg><span>Луна<strong></strong></span></div>
+<div><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="15"/><circle class="accent" cx="32" cy="32" r="4"/><path id="ray" d="M32 2V12M41 10L40 13M53 11L46 18M54 23L51 24"/><use href="#ray" transform="rotate(90 32 32)"/><use href="#ray" transform="rotate(180 32 32)"/><use href="#ray" transform="rotate(270 32 32)"/></svg><span>Солнце<strong></strong></span></div>
+</div>
+
+</div>
+</main>
+<footer class="wrap" hidden>
+<a id="download" download>Скачать разбор (.md)</a>
+<button id="lock" type="button">Закрыть разбор</button>
+<a href="#top">Наверх ↑</a>
+</footer>
+<script id="sealed" type="application/json">__REPORT__</script>
+</body>
+</html>

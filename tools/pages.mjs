@@ -1,0 +1,72 @@
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+import { makeAccess, encryptReport, unlock, decryptReport } from '../vault.js';
+import { render, markdown } from '../reading.js';
+
+const [command, arg, source] = process.argv.slice(2);
+const read = file => readFileSync(file, 'utf8');
+const readJSON = file => JSON.parse(read(file));
+const writeNew = (file, data) => writeFileSync(file, data, { flag: 'wx', mode: 0o600 });
+const password = () => readFileSync(0,'utf8').replace(/[\r\n]+$/, '');
+const hash = file => createHash('sha256').update(read(file)).digest('hex').slice(0,10);
+
+function checkSlug(slug) {
+  if (!/^[a-z]+(?:-[a-z]+)*-[a-f0-9]{12}$/.test(slug)) throw Error('Некорректный адрес');
+}
+
+function draft(dir) {
+  const report = { profile: readJSON(join(dir, 'profile.json')), body: read(join(dir, 'reading.md')) };
+  render(report);
+  markdown(report);
+  return report;
+}
+
+function page(box) {
+  return read('tools/page.html').replace('__CSS__',hash('style.css'))
+    .replace('__JS__',hash('app.js')).replace('__REPORT__',JSON.stringify(box));
+}
+
+function readBox(slug) {
+  checkSlug(slug);
+  return JSON.parse(read(join(slug,'index.html')).match(/id="sealed" type="application\/json">([^<]+)</)[1]);
+}
+
+async function unpack(slug) {
+  const key = await unlock(readJSON('access.json'), password());
+  return decryptReport(key, readBox(slug), slug);
+}
+
+switch (command) {
+  case 'init':
+    if (existsSync('access.json')) throw Error('Общий ключ уже создан');
+    writeNew('access.json', JSON.stringify(await makeAccess(password())) + '\n');
+    break;
+  case 'add': {
+    if (!arg || !/^[a-z]+(?:-[a-z]+)*$/.test(arg)) throw Error('Укажите имя маленькими латинскими буквами');
+    const slug = arg + '-' + randomBytes(6).toString('hex');
+    const box = await encryptReport(readJSON('access.json'), draft(source), slug);
+    mkdirSync(slug);
+    writeNew(join(slug, 'index.html'), page(box));
+    console.log(slug);
+    break;
+  }
+  case 'edit': {
+    const {profile, body} = await unpack(arg);
+    mkdirSync(source, {mode:0o700});
+    writeNew(join(source, 'profile.json'), JSON.stringify(profile,null,2)+'\n');
+    writeNew(join(source, 'reading.md'), body);
+    break;
+  }
+  case 'update': {
+    readBox(arg);
+    const box = await encryptReport(readJSON('access.json'), draft(source), arg);
+    writeFileSync(join(arg,'index.html'), page(box));
+    break;
+  }
+  case 'refresh':
+    writeFileSync(join(arg,'index.html'), page(readBox(arg)));
+    break;
+  default:
+    throw Error('Используйте add, edit, update или refresh. См. AGENTS.md');
+}
