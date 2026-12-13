@@ -24,15 +24,8 @@ __METADATA__
 <h1>Натальная<br>карта</h1>
 <p id="birth" hidden></p>
 <a class="button" id="read" href="#main" hidden>Читать разбор <span aria-hidden="true">↓</span></a>
-<form id="gate">
-<label for="password">Пароль для доступа</label>
-<div class="entry">
-<input type="password" id="password" required autocomplete="current-password" inputmode="numeric" enterkeyhint="go">
-<button class="button" type="submit" disabled>Открыть <span aria-hidden="true">→</span></button>
-</div>
-<p role="status" id="message" aria-live="polite"></p>
-<noscript>Включите JavaScript, чтобы открыть разбор.</noscript>
-</form>
+<p id="message" role="status"></p>
+<noscript>Включите JavaScript, чтобы прочитать разбор.</noscript>
 </div>
 __ART__
 </section>
@@ -47,9 +40,8 @@ __ART__
 </main>
 <footer class="wrap" hidden>
 <a id="download" download>Скачать разбор (.md)</a>
-<button id="lock" type="button">Закрыть разбор</button>
 <a href="#top">Наверх ↑</a>
 </footer>
-<script id="sealed" type="application/json">__REPORT__</script>
+<script id="reading-data" type="application/gzip">__REPORT__</script>
 </body>
 </html>

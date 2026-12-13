@@ -30,8 +30,6 @@ header { border-color: #ffffff2b }
   background: url(forest.png) bottom center / max(100%, 1440px) 100% no-repeat;
 }
 #report, footer { background: var(--paper) }
-body:has(#report[hidden]) .hero { min-height: calc(100svh - 84px) }
-body:has(#report[hidden]) { background-color: #082d25 }
 .art { background: radial-gradient(closest-side, #66957470, #4c896540 56%, transparent) }
 .art > img:first-child { filter: brightness(0) saturate(100%) invert(92%) sepia(12%) saturate(432%) hue-rotate(75deg) }
 .art .moon { filter: grayscale(1) sepia(.26) brightness(1.1) drop-shadow(0 0 24px #f2e3a82b) }
@@ -45,8 +43,7 @@ body:has(#report[hidden]) { background-color: #082d25 }
 .button, .button:hover, .years button[aria-pressed=true] { color: #092b23 }
 .button { background: var(--accent) }
 .button:hover { background: var(--hover) }
-.entry input { background: #05241db0; border-color: #86a997; caret-color: var(--accent) }
-#gate #message { color: #ffd5bd }
+#message { color: #ffd5bd }
 .lead { border-color: #80b899 }
 .years button { border-color: #80a395 }
 .years button:hover:not([aria-pressed=true]) { background: #225243 }
@@ -58,7 +55,6 @@ article > div { border-color: #3e6153 }
   .hero { padding-bottom: 90px }
   .hero::after { height: 152px; background-size: 940px 100%; background-position: right bottom }
   body { background: radial-gradient(ellipse 105% 400px at 50% 370px, #245641, transparent), #082d25 }
-  body:has(#report[hidden]) .hero { justify-content: center }
   .art { width: min(85%, 310px) }
   .bars { font-size: .78rem }
 }

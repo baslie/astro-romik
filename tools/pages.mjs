@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
-import { makeAccess, encryptReport, unlock, decryptReport } from '../vault.js';
+import { pack, unpack } from './public-report.mjs';
 import { checkSlug, metadata } from './metadata.mjs';
 import { render, markdown } from '../reading.js';
 
@@ -9,7 +9,6 @@ const [command, arg, source] = process.argv.slice(2);
 const read = file => readFileSync(file, 'utf8');
 const readJSON = file => JSON.parse(read(file));
 const writeNew = (file, data) => writeFileSync(file, data, { flag: 'wx', mode: 0o600 });
-const password = () => readFileSync(0,'utf8').replace(/[\r\n]+$/, '');
 const hash = file => createHash('sha256').update(read(file)).digest('hex').slice(0,10);
 
 function draft(dir) {
@@ -35,45 +34,40 @@ function page(slug, box, theme) {
   }
   return template.replace('__METADATA__', metadata(slug, theme))
     .replace('__ART__', art('../')).replace('__CSS__',hash('style.css'))
-    .replace('__JS__',hash('app.js')).replace('__REPORT__',JSON.stringify(box));
+    .replace('__JS__',hash('app.js')).replace('__REPORT__',box);
 }
 
 function readBox(slug) {
   checkSlug(slug);
-  return JSON.parse(read(join(slug,'index.html')).match(/id="sealed" type="application\/json">([^<]+)</)[1]);
-}
-
-async function unpack(slug) {
-  const key = await unlock(readJSON('access.json'), password());
-  return decryptReport(key, readBox(slug), slug);
+  const html = read(join(slug, 'index.html'));
+  const data = html.match(/id="reading-data" type="application\/gzip">([A-Za-z0-9+/=]+)</);
+  if (!data) throw Error('Нет открытого разбора. Проверьте формат страницы.');
+  return data[1];
 }
 
 switch (command) {
-  case 'init':
-    if (existsSync('access.json')) throw Error('Общий ключ уже создан');
-    writeNew('access.json', JSON.stringify(await makeAccess(password())) + '\n');
-    break;
   case 'add': {
     if (!arg || !/^[a-z]+(?:-[a-z]+)*$/.test(arg)) throw Error('Укажите имя маленькими латинскими буквами');
     const slug = arg + '-' + randomBytes(6).toString('hex');
     const report = draft(source);
-    const box = await encryptReport(readJSON('access.json'), report, slug);
+    const box = pack(report);
     mkdirSync(slug);
     writeNew(join(slug, 'index.html'), page(slug, box, report.profile.theme));
     console.log(slug);
     break;
   }
   case 'edit': {
-    const {profile, body} = await unpack(arg);
+    const {profile, body} = unpack(readBox(arg));
     mkdirSync(source, {mode:0o700});
     writeNew(join(source, 'profile.json'), JSON.stringify(profile,null,2)+'\n');
     writeNew(join(source, 'reading.md'), body);
     break;
   }
   case 'update': {
-    readBox(arg);
+    checkSlug(arg);
+    if (!existsSync(join(arg,'index.html'))) throw Error('Страница не найдена');
     const report = draft(source);
-    const box = await encryptReport(readJSON('access.json'), report, arg);
+    const box = pack(report);
     writeFileSync(join(arg,'index.html'), page(arg, box, report.profile.theme));
     break;
   }

@@ -35,3 +35,23 @@ test('data-driven calendar, escaped text, Markdown header and draft validation',
   assert.throws(()=>render({...fixture,body:'## Введение'}));
   assert.throws(()=>render({...fixture,profile:{...fixture.profile,birthDate:'2001-02-29'}}));
 });
+
+test('public reports preserve reading content without internal calculation inputs', async () => {
+  const { pack, unpack } = await import('./public-report.mjs');
+  const data = pack({ ...fixture, profile: { ...fixture.profile, latitude: 42, longitude: 13, timezone: 'UTC', privateNote: 'test' } });
+  assert.deepEqual(unpack(data), fixture);
+});
+
+test('all published pages use the public reader and contain valid readings', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { unpack } = await import('./public-report.mjs');
+  for (const dir of readdirSync('.').filter(name => /-[a-f0-9]{12}$/.test(name))) {
+    const html = readFileSync(dir + '/index.html', 'utf8');
+    assert.ok(!/парол|id="gate"|type="password"|id="lock"|id="sealed"|access\.json/i.test(html));
+    const data = html.match(/id="reading-data" type="application\/gzip">([^<]+)</);
+    assert.ok(data);
+    const report = unpack(data[1]);
+    assert.ok(render(report).includes('id="main"'));
+    assert.ok(markdown(report).includes(report.body.trim()));
+  }
+});

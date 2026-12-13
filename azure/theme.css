@@ -42,7 +42,6 @@ header { border-color: #a9dfff38 }
     linear-gradient(#061839, #0a316d 55%, #1661ad 83%, #5eade8);
 }
 .hero::after { background: url(waves.svg) center bottom / 100% clamp(130px,15vw,260px) no-repeat }
-body:has(#report[hidden]) .hero { min-height: calc(100svh - 84px) }
 .art { background: radial-gradient(closest-side, #8ce5ff65, #439dff32 64%, transparent) }
 .art > img:first-child { filter: brightness(0) saturate(100%) invert(87%) sepia(21%) saturate(655%) hue-rotate(169deg) }
 .art .moon { filter: grayscale(1) brightness(1.12) drop-shadow(0 0 22px #c9faff8a) }
@@ -55,20 +54,17 @@ body:has(#report[hidden]) .hero { min-height: calc(100svh - 84px) }
 #light stop:last-child { stop-color: #3689df }
 .button, .button:hover, .years button[aria-pressed=true] { color: #06204d }
 .button { box-shadow: 0 6px 35px #66dcff24 }
-.entry input { background: #061d459e; border-color: #9ed3ff; caret-color: var(--accent) }
-#gate #message { color: #ffe2cf }
+#message { color: #ffe2cf }
 .lead { border-color: #56bfe9 }
 .years button { border-color: #76abdc }
 .years button:hover:not([aria-pressed=true]) { background: #194677 }
 article > div { border-color: #345780 }
 ::selection { color: #071e4a; background: #aaeaff }
 @media (max-width:760px) {
-  body:has(#report[hidden]) header { min-height: 54px; padding-block: 8px }
   .hero { padding-block: 24px 85px }
   .hero::after { background-size: 760px 96px }
   .hero::before { background-position: center -54px, 100% 50%, center; background-size: 820px auto, 185% 100%, cover }
   .hero .art { width: min(87%,310px) }
-  body:has(#report[hidden]) .hero { min-height: calc(100svh - 54px); justify-content: center }
 }
 @media (max-width: 760px) and (max-height: 760px) {
   .hero .art { width: min(82%, 32svh) }
