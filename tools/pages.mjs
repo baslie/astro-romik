@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { makeAccess, encryptReport, unlock, decryptReport } from '../vault.js';
+import { checkSlug, metadata } from './metadata.mjs';
 import { render, markdown } from '../reading.js';
 
 const [command, arg, source] = process.argv.slice(2);
@@ -11,10 +12,6 @@ const writeNew = (file, data) => writeFileSync(file, data, { flag: 'wx', mode: 0
 const password = () => readFileSync(0,'utf8').replace(/[\r\n]+$/, '');
 const hash = file => createHash('sha256').update(read(file)).digest('hex').slice(0,10);
 
-function checkSlug(slug) {
-  if (!/^[a-z]+(?:-[a-z]+)*-[a-f0-9]{12}$/.test(slug)) throw Error('Некорректный адрес');
-}
-
 function draft(dir) {
   const report = { profile: readJSON(join(dir, 'profile.json')), body: read(join(dir, 'reading.md')) };
   render(report);
@@ -22,8 +19,9 @@ function draft(dir) {
   return report;
 }
 
-function page(box) {
-  return read('tools/page.html').replace('__CSS__',hash('style.css'))
+function page(slug, box) {
+  return read('tools/page.html').replace('__METADATA__', metadata(slug))
+    .replace('__CSS__',hash('style.css'))
     .replace('__JS__',hash('app.js')).replace('__REPORT__',JSON.stringify(box));
 }
 
@@ -47,7 +45,7 @@ switch (command) {
     const slug = arg + '-' + randomBytes(6).toString('hex');
     const box = await encryptReport(readJSON('access.json'), draft(source), slug);
     mkdirSync(slug);
-    writeNew(join(slug, 'index.html'), page(box));
+    writeNew(join(slug, 'index.html'), page(slug, box));
     console.log(slug);
     break;
   }
@@ -61,11 +59,18 @@ switch (command) {
   case 'update': {
     readBox(arg);
     const box = await encryptReport(readJSON('access.json'), draft(source), arg);
-    writeFileSync(join(arg,'index.html'), page(box));
+    writeFileSync(join(arg,'index.html'), page(arg, box));
     break;
   }
   case 'refresh':
-    writeFileSync(join(arg,'index.html'), page(readBox(arg)));
+    if (arg === undefined) {
+      const home = read('index.html');
+      const block = /<!-- metadata -->[\s\S]*?<!-- \/metadata -->/;
+      if (!block.test(home)) throw Error('Не найден блок метаданных');
+      writeFileSync('index.html', home.replace(block, `<!-- metadata -->\n${metadata()}\n<!-- /metadata -->`));
+      break;
+    }
+    writeFileSync(join(arg,'index.html'), page(arg, readBox(arg)));
     break;
   default:
     throw Error('Используйте add, edit, update или refresh. См. AGENTS.md');
